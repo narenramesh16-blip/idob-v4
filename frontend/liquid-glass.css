@@ -1,0 +1,145 @@
+:root {
+  --bg:#090e1c;
+  --ink:#f0f7ff;
+  --muted:#bdcbe0;
+  --dim:#8093ab;
+  --green:#83f3c9;
+  --red:#ff9eae;
+  --rule:rgba(187,220,255,.19);
+  --card:rgba(22,33,55,.71);
+  --surface:rgba(164,199,239,.09);
+  --glass-edge:inset 0 1px 0 rgba(234,248,255,.12);
+  --glass-shadow:0 12px 30px rgba(3,8,24,.27);
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 6% 5%,rgba(59,89,163,.34),transparent 43%),
+    radial-gradient(ellipse at 92% 0%,rgba(34,134,127,.25),transparent 43%),
+    radial-gradient(ellipse at 82% 100%,rgba(82,58,135,.22),transparent 49%),
+    linear-gradient(138deg,#11182d,#090e1c 60%,#151d30);
+  background-attachment:fixed;
+}
+
+.sidebar,.topbar,.card,.market-quote,.desk-banner,.paper-hero,dialog {
+  border-color:var(--rule);
+  box-shadow:var(--glass-edge),var(--glass-shadow);
+  -webkit-backdrop-filter:blur(19px) saturate(140%);
+  backdrop-filter:blur(19px) saturate(140%);
+}
+
+.sidebar {background:linear-gradient(164deg,rgba(30,44,73,.88),rgba(13,22,42,.88))}
+.sidebar.expanded {box-shadow:var(--glass-edge),14px 0 35px rgba(3,8,24,.44)}
+.topbar {background:linear-gradient(105deg,rgba(31,49,73,.76),rgba(14,24,44,.78))}
+.card,.market-quote {
+  background:linear-gradient(145deg,rgba(70,101,142,.18),transparent 45%),var(--card);
+}
+.desk-banner {
+  background:
+    radial-gradient(ellipse at 76% -18%,rgba(158,255,231,.25),transparent 66%),
+    linear-gradient(112deg,rgba(57,90,151,.64),rgba(21,83,94,.66) 66%,rgba(76,75,146,.52));
+}
+.paper-hero {
+  background:
+    radial-gradient(ellipse at 87% 0%,rgba(111,245,216,.17),transparent 61%),
+    linear-gradient(116deg,rgba(38,62,105,.83),rgba(21,51,75,.74) 65%,rgba(40,65,109,.74));
+}
+.desk-banner::after {
+  background:linear-gradient(100deg,transparent 38%,rgba(215,253,255,.17) 50%,transparent 62%);
+}
+.signal-orbit {border-color:rgba(143,243,223,.24)}
+.signal-bars i,.banner-bars i {
+  background:linear-gradient(0deg,#2b7187,#86e8de 65%,#d1fff1);
+  box-shadow:0 0 10px rgba(119,242,209,.29);
+}
+button,.button,input,select,.tag {
+  background-color:rgba(132,173,221,.11);
+  box-shadow:var(--glass-edge);
+}
+button:hover:not(:disabled),.button:hover,nav a:hover {
+  background-color:rgba(132,188,232,.2);
+  border-color:rgba(160,227,237,.48);
+}
+button.primary,button.primary:hover:not(:disabled) {
+  background:linear-gradient(140deg,#cefdf1,#80e5d0 55%,#8bcee9);
+  color:#092336;
+  border-color:#b9f8ee;
+}
+nav a[aria-current="page"] {
+  background:linear-gradient(135deg,rgba(102,234,213,.24),rgba(132,169,241,.16));
+  border-color:rgba(135,228,230,.37);
+}
+th {background:#24324d}
+td,th {border-color:rgba(187,220,255,.14)}
+tbody tr:hover td {background-color:rgba(141,186,230,.07)}
+.table-wrap {scrollbar-color:#607890 #172338}
+.calendar button.selected,.calendar button.in-range {background-color:rgba(110,205,211,.13)}
+.tooltip,.notice {background:rgba(26,46,73,.96);box-shadow:var(--glass-shadow)}
+dialog {
+  color:var(--ink);
+  background:linear-gradient(140deg,rgba(37,57,85,.96),rgba(19,31,54,.96));
+}
+dialog::backdrop {background:rgba(6,11,26,.63);backdrop-filter:blur(5px)}
+
+@media print {
+  body,.card,.paper-hero,dialog {background:#fff;box-shadow:none;backdrop-filter:none}
+}
+
+/* Keep one vertical scrolling surface inside the Streamlit iframe. */
+@media screen {
+  html,body {width:100%;height:100%;margin:0;overflow:hidden}
+  body {min-width:0}
+  .workspace {
+    height:100vh;
+    height:100dvh;
+    min-width:0;
+    overflow:auto;
+    overscroll-behavior-y:contain;
+    scrollbar-gutter:stable;
+  }
+  main,.page,.topbar,.table-wrap {min-width:0;max-width:100%}
+  main {max-width:1640px}
+  .table-wrap {max-height:none;overflow-x:auto}
+  dialog {max-height:calc(100dvh - 24px);max-width:calc(100vw - 24px);overflow:auto}
+}
+
+.comparison-bars {display:grid;gap:8px;padding:0 16px 15px}
+.comparison-bar {display:grid;grid-template-columns:minmax(72px,120px) minmax(0,1fr) 65px;gap:10px;align-items:center}
+.comparison-bar strong,.comparison-bar > span:last-child {font-size:12px}
+.comparison-bar > span:last-child {text-align:right}
+.comparison-track {display:block;position:relative;height:10px;border-radius:8px;background:var(--surface)}
+.comparison-track .value-bar {display:block;margin:0;height:10px;min-width:0}
+
+@media screen and (max-width:720px) {
+  .workspace {margin-left:0;scrollbar-gutter:auto}
+  main {padding:12px 10px 36px}
+  .topbar {min-height:60px;height:auto;padding:8px 9px 8px 63px;gap:6px;flex-wrap:wrap}
+  .top-actions {gap:4px;flex-wrap:wrap}
+  .topbar .clock {gap:5px}
+  .topbar .clock-date {display:none}
+  .sidebar {
+    position:fixed;top:7px;left:7px;right:auto;bottom:auto;width:47px;max-height:calc(100dvh - 14px);
+    padding:0;gap:4px;border-radius:10px;border:1px solid var(--rule);overflow:auto;
+  }
+  .sidebar #sidebar-menu {min-height:44px;min-width:44px}
+  .sidebar:not(.expanded) nav {display:none}
+  .sidebar.expanded {width:min(220px,calc(100vw - 14px));padding:6px}
+  .sidebar nav a {min-height:44px;padding:8px 12px}
+  .page-head,.card-head,.section-head,.table-tools,.button-row,.filters,.form-row {flex-wrap:wrap}
+  .card-head {gap:9px;padding:10px 11px}
+  #performance-groups .button-row {width:100%}
+  .comparison-bar {grid-template-columns:minmax(62px,83px) minmax(0,1fr) 53px;gap:7px}
+  input,select {font-size:16px;min-height:44px}
+  button,.button {min-height:44px}
+  td,th {padding:9px 10px}
+}
+
+.journal-window {min-width:0}
+.journal-window + .journal-window {border-top:1px solid var(--rule)}
+.journal-window .card-head h3 {margin:0;font-size:14px}
+#performance-pattern-charts {padding:0 10px}
+#performance-rule-table,#replay-rule-table {margin-top:12px}
+
+#broker-popup-dialog {padding:0;width:min(560px,calc(100vw - 24px))}
+#broker-popup-list {list-style:none;padding:0;display:grid;gap:8px}
+#broker-popup-list li {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
