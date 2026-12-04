@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Opening Bell — Intraday Paper Desk</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./liquid-glass.css">
+  <script defer src="./bridge.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./desk.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <button type="button" id="sidebar-menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="workspace-nav">☰</button>
+    <nav id="workspace-nav" aria-label="Workspace">
+      <a href="#overview" data-page="overview" aria-label="Overview" title="Overview"><span class="nav-icon" aria-hidden="true">📊</span><span class="nav-label">Overview</span></a>
+      <a href="#charges" data-page="charges" aria-label="Charges" title="Charges"><span class="nav-icon" aria-hidden="true">🧾</span><span class="nav-label">Charges</span></a>
+      <a href="#performance" data-page="performance" aria-label="Performance" title="Performance"><span class="nav-icon" aria-hidden="true">📈</span><span class="nav-label">Performance</span></a>
+      <a href="#journal" data-page="journal" aria-label="Trade Journal" title="Trade Journal"><span class="nav-icon" aria-hidden="true">📓</span><span class="nav-label">Trade Journal</span></a>
+      <a href="#scanner" data-page="scanner" aria-label="Scanner" title="Scanner"><span class="nav-icon" aria-hidden="true">🔎</span><span class="nav-label">Scanner</span></a>
+      <a href="#paper" data-page="paper" aria-label="Paper Positions" title="Paper Positions"><span class="nav-icon" aria-hidden="true">📋</span><span class="nav-label">Paper Positions</span></a>
+      <a href="#replay" data-page="replay" aria-label="Catch-Up" title="Catch-Up"><span class="nav-icon" aria-hidden="true">🕓</span><span class="nav-label">Catch-Up</span></a>
+      <a href="#lab" data-page="lab" aria-label="Trade Lab" title="Trade Lab"><span class="nav-icon" aria-hidden="true">🧪</span><span class="nav-label">Trade Lab</span></a>
+      <a href="#feed" data-page="feed" aria-label="Market Feed" title="Market Feed"><span class="nav-icon" aria-hidden="true">📡</span><span class="nav-label">Market Feed</span></a>
+    </nav>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="clock"><strong id="clock">--:--:--</strong><span>IST</span><span class="clock-date" id="clock-date"></span></div>
+      <div class="top-actions"><button id="print-page" type="button" aria-label="Print current tab">Print</button><button class="feed-status" id="feed-link"><span class="small-dot" id="feed-dot"></span><span id="feed-pill">Feed disconnected</span></button></div>
+    </header>
+    <main>
+      <div class="desk-banner">
+        <div><strong>Opening Bell</strong><span>Paper Trading Desk</span></div>
+        <div class="banner-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <section id="overview" class="page">
+        <div class="page-head">
+          <div><h1>Session overview</h1><p id="overview-sub">Opening range breakout · NSE cash market</p></div>
+          <button class="primary catch" data-action="catch" disabled><span aria-hidden="true">↻</span> Catch up today</button>
+        </div>
+        <div class="market-strip" id="overview-market"></div>
+        <div class="metrics" id="overview-costs"></div>
+        <div class="paper-grid analytics"><article class="card" id="win-trend"></article><article class="card" id="benchmark-chart"></article></div>
+        <article class="paper-hero">
+          <div class="hero-copy">
+            <div class="hero-kicker"><span class="small-dot green"></span><span id="hero-status">Paper session paused</span></div>
+            <h2>Paper account</h2>
+            <strong id="hero-value" class="hero-value">₹0.00</strong>
+            <p id="hero-basis">Cumulative net P&amp;L</p>
+            <button class="primary" id="hero-capital" type="button">Set paper capital</button>
+          </div>
+          <div class="hero-scene" aria-hidden="true">
+            <div class="scene-grid"></div>
+            <div class="signal-orbit orbit-wide"></div><div class="signal-orbit orbit-mid"></div><div class="signal-orbit orbit-core"></div>
+            <div class="signal-sweep"></div>
+            <div class="signal-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="signal-spark spark-first"></div><div class="signal-spark spark-second"></div><div class="signal-spark spark-third"></div>
+          </div>
+        </article>
+        <div class="metrics">
+          <article class="card metric"><span>Today’s net P&amp;L</span><strong id="metric-pnl">₹0.00</strong><small id="metric-realized">₹0.00 realized</small></article>
+          <a class="card metric metric-link" id="today-trades-link" href="#journal"><span>Trades taken <i aria-hidden="true">↗</i></span><strong id="metric-trades">0</strong><small id="metric-closed">0 closed today</small></a>
+          <article class="card metric"><span>Win rate</span><strong id="metric-win">—</strong><small>Closed paper trades</small></article>
+          <article class="card metric"><span>Capital invested today</span><strong id="metric-margin">₹0.00</strong><small id="metric-peak">₹0.00 peak · ₹0.00 open</small></article>
+          <a class="card metric metric-link" href="#paper"><span>Open positions <i aria-hidden="true">↗</i></span><strong id="metric-open">0</strong><small>5× simulated leverage</small></a>
+        </div>
+        <div class="overview-grid">
+          <article class="card pnl-card">
+            <header class="card-head"><div><h2>Intraday P&amp;L</h2><p>Realized and unrealized after charges · IST</p></div><span class="tag"><span class="small-dot green"></span> Simulated</span></header>
+            <div class="chart-wrap">
+              <canvas id="pnl-chart" tabindex="0" aria-label="Intraday paper profit and loss chart. Use arrow keys to inspect points."></canvas>
+              <div id="chart-empty" class="chart-empty"><span>No paper P&amp;L yet</span><small>Run a paper session or catch up on today’s market.</small></div>
+              <div id="chart-tooltip" class="tooltip" hidden></div>
+            </div>
+          </article>
+          <article class="card calendar-card">
+            <header class="card-head"><div><h2>P&amp;L calendar</h2><p>Select a date to open the journal</p></div><div class="arrows"><button id="month-prev" aria-label="Previous month">‹</button><button id="month-next" aria-label="Next month">›</button></div></header>
+            <div class="calendar-month" id="calendar-month"></div>
+            <div class="calendar" id="calendar" aria-label="P&L calendar"></div>
+            <div class="calendar-footer"><span><i class="small-dot green"></i> Profit</span><span><i class="small-dot red"></i> Loss</span><span><i class="small-dot flat"></i> Flat</span></div>
+          </article>
+        </div>
+        <section class="performance-section" aria-labelledby="performance-heading">
+          <div class="section-head"><div><h2 id="performance-heading">Account performance</h2><p id="performance-window"></p></div><span class="tag">Paper account returns</span></div>
+          <div id="return-metrics" class="metrics return-metrics">
+            <article class="card metric"><span>Account return</span><strong id="performance-return">—</strong><small>Cash-flow adjusted</small></article>
+            <article class="card metric"><span>XIRR</span><strong id="performance-xirr">—</strong><small id="xirr-note">Annualized money-weighted return</small></article>
+            <article class="card metric"><span>CAGR</span><strong id="performance-cagr">—</strong><small id="cagr-note">Annualized cash-flow-adjusted growth</small></article>
+            <article class="card metric"><span>Max drawdown</span><strong id="performance-drawdown">—</strong><small>Daily peak-to-trough decline</small></article>
+          </div>
+          <div class="overview-grid performance-grid">
+            <article class="card">
+              <header class="card-head flexible"><div><h2 id="history-title">Cumulative paper P&amp;L</h2><p>From recorded daily totals · tap a point to inspect</p></div>
+                <div class="arrows history-options"><button id="history-pnl" aria-pressed="true" type="button">P&amp;L</button><button id="history-equity" aria-pressed="false" type="button" disabled>Equity</button></div>
+              </header>
+              <div class="chart-wrap history-wrap"><canvas id="history-chart" tabindex="0" aria-label="Daily performance chart. Use arrow keys to inspect points."></canvas>
+                <div id="history-empty" class="chart-empty"><span>No daily P&amp;L recorded yet</span><small>Daily totals will appear after a paper session.</small></div>
+                <output id="history-tip" class="tooltip" hidden></output>
+              </div>
+            </article>
+            <article class="card"><header class="card-head"><div><h2>Trading days</h2><p id="days-note"></p></div></header>
+              <dl class="rule-list day-stats"><div><dt>Recorded sessions</dt><dd id="performance-days">0</dd></div><div><dt>Profitable days</dt><dd id="performance-wins">0</dd></div><div><dt>Losing days</dt><dd id="performance-losses">0</dd></div><div><dt>Best day</dt><dd id="performance-best">—</dd></div></dl>
+            </article>
+          </div>
+          <details id="capital-settings" class="card capital-settings">
+            <summary>Paper capital &amp; cash flows</summary>
+            <div class="capital-content">
+              <p id="capital-help">Enter an opening balance and a start date to calculate account returns.</p>
+              <form id="capital-form" class="form-row">
+                <label><span>Starting capital (₹)</span><input id="capital-amount" type="number" min="0.01" max="1000000000" step="0.01" required placeholder="e.g. 10000"></label>
+                <label><span>Start date</span><input id="capital-date" type="date" required></label>
+                <button id="capital-save" class="primary" type="submit">Save starting capital</button>
+              </form>
+              <div id="cash-flow-section" hidden>
+                <form id="cash-flow-form" class="form-row">
+                  <label><span>Type</span><select id="flow-kind"><option value="deposit">Deposit</option><option value="withdrawal">Withdrawal</option></select></label>
+                  <label><span>Amount (₹)</span><input id="flow-amount" type="number" min="0.01" max="1000000000" step="0.01" required></label>
+                  <label><span>Date</span><input id="flow-date" type="date" required></label>
+                  <button id="flow-save" type="submit">Add cash flow</button>
+                </form>
+                <div class="table-wrap" id="cash-flow-list"></div>
+              </div>
+            </div>
+          </details>
+        </section>
+      </section>
+
+      <section id="journal" class="page" hidden>
+        <div class="page-head">
+          <div><h1 id="journal-heading" tabindex="-1">Trade journal</h1><p id="journal-scope">Today’s paper trades</p></div>
+          <div class="button-row"><button class="catch" id="journal-catch" type="button">Catch up today</button><a class="button" href="#overview">← Calendar</a></div>
+        </div>
+        <article class="card">
+          <header class="card-head"><div><h2>Breakout Watch</h2><p id="watch-state">Build your INDmoney shortlist from 09:30 IST.</p></div><button id="copy-watch" type="button">Copy selected symbols</button></header>
+          <div class="table-tools"><label>Symbol<input id="watch-search" type="search"></label><label>Direction<select id="watch-side"><option value="Auto">Both · nearest level</option><option value="Long">Long</option><option value="Short">Short</option></select></label><label>Group<select id="watch-universe"><option value="">Current scanner</option><option>NIFTY 50</option><option>NIFTY 100</option><option>NIFTY 200</option></select></label><label>Max price<input id="watch-price" type="number" min="0"></label><label>Max gap %<input id="watch-gap" type="number" min="0" step="0.1"></label><label>Sort<select id="watch-sort"><option value="gap">Nearest breakout</option><option value="price">Lowest price</option><option value="symbol">Symbol</option></select></label><label class="check"><input id="watch-freeze" type="checkbox"> Freeze sort</label></div>
+          <div class="table-wrap" id="watch-table"></div>
+        </article>
+        <p class="quote-note" id="journal-catch-status" aria-live="polite"></p>
+        <article class="card journal-dates">
+          <header class="card-head journal-head">
+            <div><h2>Date or range</h2><p id="range-result" class="range-result" aria-live="polite"></p><p id="range-capital"></p></div>
+            <div class="filters"><label>From <input type="date" id="date-from"></label><label>To <input type="date" id="date-to"></label><button id="range-today">Today</button></div>
+          </header>
+          <details id="daily-summaries" class="daily-summaries" hidden>
+            <summary>Daily P&amp;L and capital breakdown</summary>
+            <div id="daily-list" class="daily-list"></div>
+          </details>
+        </article>
+        <div id="journal-totals" class="metrics journal-metrics">
+          <article class="card metric"><span>Capital invested</span><strong id="journal-margin">—</strong><small id="journal-peak">Sum of 5× simulated margin</small></article>
+          <article class="card metric"><span>Entry value</span><strong id="journal-entry-value">—</strong><small>Entry price × shares</small></article>
+          <article class="card metric"><span>Exit value</span><strong id="journal-exit-value">—</strong><small>Closed positions only</small></article>
+          <article class="card metric"><span>Realized P&amp;L</span><strong id="journal-realized">—</strong><small>After charges</small></article>
+        </div>
+        <article class="card">
+          <header class="card-head"><div><h2>Paper trades</h2><p id="journal-count" aria-live="polite"></p></div><button id="new-paper" type="button">Enter paper trade</button></header>
+          <div id="journal-filters" class="table-tools journal-filters">
+            <label class="search"><span>Symbol</span><input id="journal-search" type="search" placeholder="e.g. SBIN"></label>
+            <label><span>Side</span><select id="journal-side"><option value="all">All sides</option><option>Long</option><option>Short</option></select></label>
+            <label><span>Status</span><select id="journal-status"><option value="all">All trades</option><option value="open">Open</option><option value="closed">Closed</option></select></label>
+            <label><span>Sort by</span><select id="journal-sort"><option value="recent">Latest entry</option><option value="oldest">Earliest entry</option><option value="profit">Highest P&amp;L</option><option value="loss">Lowest P&amp;L</option><option value="symbol">Symbol A–Z</option></select></label>
+            <label class="check"><input type="checkbox" id="journal-charge-columns"> Show charge breakdown</label>
+          </div>
+          <div id="journal-table">
+            <section class="journal-window" id="journal-window-19"><header class="card-head flexible"><h3>09:34 IST</h3><button type="button" data-broker-window="19">Open all qualified trades</button></header><div class="table-wrap" id="journal-19"></div></section>
+            <section class="journal-window" id="journal-window-22"><header class="card-head flexible"><h3>09:37 IST</h3><button type="button" data-broker-window="22">Open all qualified trades</button></header><div class="table-wrap" id="journal-22"></div></section>
+            <section class="journal-window" id="journal-window-25"><header class="card-head flexible"><h3>09:40 IST</h3><button type="button" data-broker-window="25">Open all qualified trades</button></header><div class="table-wrap" id="journal-25"></div></section>
+            <section class="journal-window" id="journal-window-34" hidden><header class="card-head flexible"><h3>09:49 IST</h3><button type="button" data-broker-window="34">Open all qualified trades</button></header><div class="table-wrap" id="journal-34"></div></section>
+            <section class="journal-window" id="journal-window-37" hidden><header class="card-head flexible"><h3>09:52 IST</h3><button type="button" data-broker-window="37">Open all qualified trades</button></header><div class="table-wrap" id="journal-37"></div></section>
+            <section class="journal-window" id="journal-window-40" hidden><header class="card-head flexible"><h3>09:55 IST</h3><button type="button" data-broker-window="40">Open all qualified trades</button></header><div class="table-wrap" id="journal-40"></div></section>
+            <section class="journal-window" id="journal-other-wrap"><header class="card-head"><h3>Manual and other entries</h3></header><div class="table-wrap" id="journal-other"></div></section>
+          </div>
+        </article>
+      </section>
+
+      <section id="scanner" class="page" hidden>
+        <div class="page-head">
+          <div><h1>Opening range scanner</h1><p id="scanner-range-label">09:15–09:30 range · 09:33, 09:36 and 09:39 breakout checks</p></div>
+          <div class="button-row">
+            <button class="primary" id="scan-live" data-action="scan_live" disabled>Scan live</button>
+            <button id="scan-pause" data-action="pause" hidden>Pause paper trading</button>
+            <button class="catch" data-action="catch" disabled>↻ Catch up today</button>
+          </div>
+        </div>
+        <div class="market-strip" id="scanner-market"></div>
+        <article class="card">
+          <header class="card-head flexible"><div><h2>Watchlist</h2><p id="scan-state">Connect an Indstocks token to load the scanner.</p></div>
+            <form id="universe-form" class="form-row"><label><span>Universe</span><select id="universe"><option>NIFTY 50</option><option>NIFTY 100</option><option>NIFTY 200</option><option>NIFTY 500</option><option>Custom</option></select></label><label id="custom-field" hidden><span>NSE symbols</span><input id="custom-symbols" placeholder="SBIN, ITC, RELIANCE" maxlength="22000"></label><button type="submit" id="apply-universe">Apply universe</button></form>
+          </header>
+          <div class="table-tools"><label class="search"><span>Filter symbols</span><input type="search" id="scanner-search" placeholder="e.g. SBIN"></label><label><span>Show</span><select id="scanner-filter"><option value="all">All statuses</option><option value="signals">Breakouts</option><option value="traded">Paper trades</option></select></label></div>
+          <p class="quote-note" id="scan-auto-note">Scan live enables the feed and automatically takes qualifying paper trades.</p>
+          <p class="quote-note" id="quote-note">Enable the live feed for scanner prices.</p>
+          <div class="table-wrap" id="scanner-table"></div>
+        </article>
+      </section>
+
+      <section id="paper" class="page" hidden>
+        <div class="page-head"><div><h1>Paper Positions</h1><p>Automated opening-range entries and exits</p></div><button class="primary catch" data-action="catch" disabled>↻ Catch up today</button></div>
+        <div class="paper-grid">
+          <article class="card control-card"><header class="card-head"><div><h2>Paper session</h2><p id="paper-state">Session paused</p></div><span class="tag">Simulation</span></header><div class="card-body"><div class="button-row"><button class="primary" data-action="start" id="paper-start" disabled>Start paper session</button><button data-action="pause" id="paper-pause" disabled>Pause session</button></div><p class="muted" id="paper-help">Enable the live feed to start automated paper trading.</p></div></article>
+          <article class="card control-card"><header class="card-head"><div><h2>Execution rules</h2><p>One paper trade per symbol per day</p></div></header><dl class="rule-list"><div><dt>Take profit / stop loss</dt><dd id="execution-target">0.6% / 0.3%</dd></div><div><dt>Paper square-off</dt><dd id="execution-cutoff">15:15 IST</dd></div><div><dt>Simulated leverage</dt><dd>5×</dd></div><div><dt>Automatic entry price ceiling</dt><dd>₹2,000</dd></div><div><dt>Below ₹800</dt><dd>₹2,000 margin → ₹10,000 buying power</dd></div><div><dt>₹800–₹1,250</dt><dd>₹2,500 margin → ₹12,500 buying power</dd></div><div><dt>Above ₹1,250 through ₹2,000</dt><dd>One share’s price as margin → 5 shares</dd></div></dl></article>
+        </div>
+        <article class="card journal-card"><header class="card-head"><div><h2>Open paper positions</h2><p>Marked from completed one-minute candles · manual exit uses a fresh quote</p></div></header><div id="positions-table" class="table-wrap"></div></article>
+      </section>
+
+      <section id="charges" class="page" hidden>
+        <div class="page-head"><div><h1>Paper trading charges</h1><p>Set a default per fill or enter the total charge for an individual trade.</p></div><div class="button-row"><label>Session <input id="charges-day" type="date"></label><button id="fee-settings" type="button">Edit default</button></div></div>
+        <article class="card">
+          <header class="card-head"><div><h2>Charge rates</h2><p>Rates apply when the trade uses itemized charges.</p></div></header>
+          <form id="fee-rates-form" class="card-body">
+            <div id="fee-rates-table" class="table-wrap"></div>
+            <div class="button-row"><button type="submit" class="primary">Save rates</button><button type="button" id="reset-fee-rates">Restore default rates</button></div>
+          </form>
+        </article>
+        <article class="card"><header class="card-head"><div><h2 id="charges-total"></h2><p id="fee-basis"></p></div></header><div class="table-wrap" id="charges-table"></div></article>
+      </section>
+      <section id="performance" class="page" hidden>
+        <div class="page-head">
+          <div><h1>Paper trade performance</h1><p id="performance-catch-status" aria-live="polite"></p></div>
+          <div class="button-row"><button type="button" id="performance-history">Compare days</button><button type="button" class="primary catch" id="performance-catch">Catch up today</button></div>
+        </div>
+        <article class="card" id="performance-groups">
+          <header class="card-head flexible">
+            <div><h2>Nifty group comparison</h2><p id="performance-group-status" aria-live="polite"></p></div>
+            <div class="button-row"><label>Session <input id="performance-group-day" type="date"></label><button type="button" class="primary" id="run-performance-comparison">Run comparison</button></div>
+          </header>
+          <div id="performance-group-chart"></div>
+          <div id="performance-group-table" class="table-wrap"></div>
+          <div id="performance-rule-table" class="table-wrap" hidden></div>
+        </article>
+        <article class="card" id="performance-comparison"></article>
+        <article class="card">
+          <header class="card-head flexible"><div><h2>Win rate and net profit</h2><p>Closed paper trades after charges</p></div>
+            <label>Group by <select id="performance-period"><option value="day">Day</option><option value="week">Week (Monday start)</option><option value="month">Month</option><option value="weekday">Weekday</option><option value="month-week">Week of month</option><option value="month-day">Day of month</option></select></label>
+          </header>
+          <div class="paper-grid" id="performance-pattern-charts"><div id="performance-win-chart"></div><div id="performance-profit-chart"></div></div>
+          <div class="table-wrap" id="performance-pattern-table"></div>
+        </article>
+        <article class="card"><header class="card-head"><div><h2 id="performance-summary-heading">Daily performance</h2><p id="group-note"></p></div></header><div id="group-table" class="table-wrap"></div></article>
+      </section>
+      <section id="replay" class="page" hidden>
+        <div class="page-head"><div><h1>Catch-Up</h1><p id="replay-catch-status">Replay a completed session with the opening-range strategy.</p></div><button type="button" class="primary catch" id="replay-catch">Catch up today</button></div>
+        <div id="replay-workspace">
+        <article class="card"><form class="card-body" id="replay-form">
+          <div class="form-row"><label>Session <input id="replay-day" type="date" required></label><label>Missed sessions <select id="missed-days"><option value="">Choose a recent weekday</option></select></label><label>Saved replays <select id="saved-replays"><option value="">Choose a replay</option></select></label></div>
+          <fieldset><legend>Stock groups</legend><div class="button-row">
+            <label class="check"><input name="group" type="checkbox" value="NIFTY 50" checked> Nifty 50</label>
+            <label class="check"><input name="group" type="checkbox" value="NIFTY 100"> Nifty 100</label>
+            <label class="check"><input name="group" type="checkbox" value="NIFTY 200"> Nifty 200</label>
+            <label class="check"><input name="group" type="checkbox" value="NIFTY 500"> Nifty 500</label>
+            <label class="check"><input name="group" type="checkbox" value="Custom"> Custom</label></div>
+          </fieldset>
+          <label>Custom NSE symbols<input id="replay-custom" placeholder="SBIN, ITC, RELIANCE"></label>
+          <div class="button-row"><button class="primary" id="simulate">Simulate</button><button type="button" id="compare-replay">Compare</button></div>
+          <p id="replay-status" aria-live="polite"></p>
+        </form></article>
+        <article class="card"><div id="replay-table" class="table-wrap"></div><p class="quote-note" id="replay-overlap"></p></article>
+        <article class="card"><div id="replay-trades" class="table-wrap"></div>
+          <div id="replay-rule-table" class="table-wrap" hidden></div></article>
+        </div>
+      </section>
+      <section id="lab" class="page" hidden>
+        <div class="page-head"><div><h1>Trade Lab</h1><p>Trial workspace for opening stock pages and practising entry and exit records.</p></div></div>
+        <article class="card"><header class="card-head"><h2>Trade setups</h2><label>Symbol <input id="lab-search" type="search"></label></header><div id="lab-setups" class="table-wrap"></div></article>
+        <article class="card"><header class="card-head"><h2>Trial records</h2><p>Target and stop alerts use incoming quotes while the feed is active.</p></header><div id="lab-trades" class="table-wrap"></div></article>
+      </section>
+      <dialog id="broker-popup-dialog" aria-labelledby="broker-popup-title">
+        <header class="card-head"><h2 id="broker-popup-title">Stock links</h2><form method="dialog"><button>Close</button></form></header>
+        <div class="card-body"><p id="broker-popup-message"></p><ul id="broker-popup-list"></ul></div>
+      </dialog>
+      <dialog id="risk-dialog" aria-labelledby="risk-title">
+        <header class="card-head"><h2 id="risk-title">Confirm trade settings</h2><form method="dialog"><button>Cancel</button></form></header>
+        <form class="card-body" id="risk-form">
+          <div class="form-row">
+            <label>Opening range<select id="risk-range"><option value="15">09:15–09:30 IST</option><option value="30">09:15–09:45 IST</option></select></label>
+            <label>Take profit (%)<input id="risk-tp" type="number" min="0.01" max="99.99" step="0.01" required></label>
+            <label>Stop loss<select id="risk-sl"><option value="30">0.30%</option><option value="35">0.35%</option><option value="40">0.40%</option><option value="45">0.45%</option><option value="50">0.50%</option></select></label>
+          </div>
+          <p id="risk-entry-times"></p>
+          <div class="button-row"><button class="primary" type="submit" id="risk-confirm">Confirm TP and SL</button></div>
+        </form>
+      </dialog>
+      <dialog id="fee-dialog" aria-labelledby="fee-title">
+        <header class="card-head"><h2 id="fee-title"></h2><form method="dialog"><button>Close</button></form></header>
+        <form class="card-body" id="fee-form">
+          <p class="muted" id="fee-help"></p>
+          <label id="fee-amount-label">Charge (₹)<input id="fee-amount" type="number" min="0" max="1000000" step="0.01" required></label>
+          <label class="check"><input type="checkbox" id="fee-reset"> <span id="fee-reset-label"></span></label>
+          <button class="primary" type="submit">Save charge</button>
+        </form>
+      </dialog>
+      <dialog id="desk-ticket" aria-labelledby="ticket-title">
+        <header class="card-head"><h2 id="ticket-title"></h2><form method="dialog"><button>Close</button></form></header>
+        <form id="ticket-form" class="card-body">
+          <label id="ticket-symbol-label">NSE symbol<input id="ticket-symbol" required maxlength="40"></label>
+          <label id="ticket-side-label">Side <select id="ticket-side"><option>Long</option><option>Short</option></select></label>
+          <label id="ticket-quantity-label">Quantity <input id="ticket-quantity" type="number" min="1" step="1" value="1"></label>
+          <div id="ticket-risk" class="form-row" hidden>
+            <label>Take profit (%)<input id="ticket-tp" type="number" min="0.01" max="99.99" step="0.01"></label>
+            <label>Stop loss<select id="ticket-sl"><option value="30">0.30%</option><option value="35">0.35%</option><option value="40">0.40%</option><option value="45">0.45%</option><option value="50">0.50%</option></select></label>
+          </div>
+          <div id="ticket-levels">
+            <div class="ticket-field"><label>Entry price <input id="ticket-entry" type="number" min=".0001" step="any"></label><label class="check"><input id="same-entry" type="checkbox"> Same as Dashboard</label></div>
+            <div class="ticket-field"><label>Target <input id="ticket-target" type="number" min=".0001" step="any"></label><label class="check"><input id="same-target" type="checkbox"> Calculate from TP %</label></div>
+            <div class="ticket-field"><label>Stop-loss <input id="ticket-stop" type="number" min=".0001" step="any"></label><label class="check"><input id="same-stop" type="checkbox"> Calculate from SL %</label></div>
+          </div>
+          <label id="ticket-exit-label">Actual exit price<input id="ticket-exit" type="number" min=".0001" step="any"></label>
+          <p id="ticket-estimate" class="muted"></p><button class="primary" id="ticket-save">Save</button>
+        </form>
+      </dialog>
+      <section id="feed" class="page" hidden>
+        <div class="page-head"><div><h1>Market feed</h1><p>INDstocks · NSE market data</p></div></div>
+        <div class="paper-grid">
+          <article class="card control-card"><header class="card-head"><div><h2>Indstocks connection</h2><p id="token-state">Token unverified</p></div><span class="tag">Server-side</span></header>
+            <form id="token-form" class="card-body"><label><span>API access token</span><input id="token" name="token" type="password" placeholder="Paste your Indstocks token" required autocomplete="off" spellcheck="false"></label><div class="button-row"><button class="primary" type="submit" id="verify">Verify token</button></div><p class="muted">The token stays in server memory for this run. It is cleared when the server restarts.</p></form>
+          </article>
+          <article class="card control-card"><header class="card-head"><div><h2>Live feed</h2><p id="feed-state">Off</p></div><span class="tag">1 minute</span></header><div class="card-body"><div class="button-row"><button class="primary" id="feed-on" data-action="feed_on" disabled>Enable live feed</button><button id="feed-off" data-action="feed_off" disabled>Disable feed</button></div><p class="muted" id="feed-detail">Enable polling to fetch today’s candles from Indstocks.</p></div></article>
+        </div>
+        <article class="card journal-card"><header class="card-head"><div><h2>NIFTY 50 · 1-minute candles</h2><p id="index-note">Latest completed candles for today</p></div><span class="tag">INDstocks</span></header><div id="index-table" class="table-wrap"></div></article>
+      </section>
+      <dialog id="trade-dialog" aria-labelledby="trade-title">
+        <header class="card-head"><div><h2 id="trade-title"></h2><p id="trade-subtitle"></p></div>
+          <form method="dialog"><button type="submit" aria-label="Close trade details" autofocus>Close</button></form>
+        </header>
+        <div id="trade-detail" class="trade-detail"></div><div class="card-body print-detail-actions"><button id="print-detail" type="button">Print trade</button></div>
+      </dialog>
+      <div class="notice" id="notice" role="status" hidden></div>
+    </main>
+  </div>
+</body>
+</html>
